@@ -14,9 +14,10 @@
   <!-- ============ CAJAS ============ -->
 
   <!-- Cliente de la plataforma -->
-  <rect x="60" y="110" width="260" height="66" rx="8" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/>
-  <text x="190" y="140" font-size="15" font-weight="600" fill="#1a1a1a" text-anchor="middle">Cliente de la plataforma</text>
-  <text x="190" y="160" font-size="12.5" fill="#6b6b6b" text-anchor="middle">una tienda online</text>
+  <rect x="60" y="110" width="260" height="66" rx="8" fill="#eef7ee" stroke="#4a8a4a" stroke-width="1.5"/>
+  <text x="190" y="138" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">LA PLATAFORMA</text>
+  <text x="190" y="157" font-size="12" fill="#6b6b6b" text-anchor="middle">nuestro cliente — backend de la</text>
+  <text x="190" y="171" font-size="12" fill="#6b6b6b" text-anchor="middle">pasarela de pagos · confiable</text>
 
   <!-- React -->
   <rect x="620" y="110" width="260" height="66" rx="8" fill="#e6f6fd" stroke="#3aa0c8" stroke-width="1.5"/>
@@ -50,9 +51,10 @@
   <text x="190" y="688" font-size="12.5" fill="#6b6b6b" text-anchor="middle">timeouts · límite de ritmo</text>
 
   <!-- Servidor del cliente -->
-  <rect x="60" y="782" width="260" height="66" rx="8" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/>
-  <text x="190" y="812" font-size="15" font-weight="600" fill="#1a1a1a" text-anchor="middle">Servidor del cliente</text>
-  <text x="190" y="832" font-size="12.5" fill="#6b6b6b" text-anchor="middle">https://tienda.com/webhooks</text>
+  <rect x="60" y="782" width="260" height="72" rx="8" fill="#fdf0f0" stroke="#b03030" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="190" y="810" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">EL SUSCRIPTOR</text>
+  <text x="190" y="828" font-size="12" fill="#6b6b6b" text-anchor="middle">servidor de la tienda, fuera de</text>
+  <text x="190" y="843" font-size="12" fill="#b03030" text-anchor="middle">nuestro control · lento, se cae</text>
 
   <!-- ============ FLECHAS ============ -->
 
@@ -60,7 +62,8 @@
   <line x1="190" y1="176" x2="190" y2="240" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
   <circle cx="190" cy="208" r="12" fill="#1a1a1a"/>
   <text x="190" y="213" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-  <text x="212" y="213" font-size="12.5" fill="#4a4a4a">"acabo de cobrar 40 €"</text>
+  <text x="212" y="207" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#4a4a4a">POST /api/messages</text>
+  <text x="212" y="224" font-size="12" fill="#8a8a8a">payment.confirmed · 40 €</text>
 
   <!-- react -> laravel (lectura del panel) -->
   <polyline points="620,143 500,143 500,268 326,268" fill="none" stroke="#3aa0c8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
@@ -105,7 +108,7 @@
   <circle cx="190" cy="737" r="12" fill="#1a1a1a"/>
   <text x="190" y="742" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
   <text x="212" y="735" font-size="12.5" fill="#4a4a4a">POST con firma HMAC</text>
-  <text x="212" y="752" font-size="12" fill="#8a8a8a">reintento si falla</text>
+  <text x="212" y="752" font-size="12" fill="#8a8a8a">2xx = entregado · resto = reintento</text>
 
   <!-- ============ NOTAS ============ -->
   <line x1="60" y1="900" x2="920" y2="900" stroke="#dcdcdc" stroke-width="1"/>
