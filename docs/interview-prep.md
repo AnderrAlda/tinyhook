@@ -235,6 +235,194 @@ fuente de la verdad — y no debería serlo.
 
 ---
 
+---
+
+# Fase 1 — Modelo de datos
+
+## 1. ¿Por qué `messages`, `deliveries` y `delivery_attempts` son tres tablas?
+
+**Respuesta corta:**
+
+Porque responden a tres preguntas distintas y hay una cardinalidad diferente en
+cada salto.
+
+`messages` es el hecho ocurrido: el cobro de 40 € del pedido A-9912. Uno.
+
+`deliveries` es el trabajo pendiente hacia un destino concreto. Un mensaje va a
+todos los endpoints suscritos a ese tipo de evento, y cada uno tiene su propia
+vida: uno entrega a la primera, otro está caído y va por el tercer reintento, otro
+devolvió 404 y se ha dado por perdido. Por eso **el estado no puede estar en
+`messages`**: no hay un solo valor que poner. El estado pertenece a la pareja
+mensaje–destino.
+
+`delivery_attempts` es qué pasó cada vez que llamamos a la puerta. Se inserta y no
+se modifica: es un registro de auditoría, y es lo que el cliente ve en el panel
+cuando quiere saber qué respondió su servidor.
+
+La regla de fondo: una columna guarda un valor. En cuanto necesitas guardar varios
+de algo, hace falta otra tabla.
+
+**Si aprietan — "ponme números":**
+
+Un mensaje a tres endpoints, uno de ellos entregado tras cuatro fallos: 1 fila en
+`messages`, 3 en `deliveries`, 7 en `delivery_attempts`.
+
+**Si aprietan — "¿y si lo metieras todo en `deliveries`?":**
+
+Tendría que sobrescribir la respuesta anterior en cada reintento, y perdería justo
+lo que hace útil al panel: qué respondió el servidor la primera vez, y la segunda,
+y la tercera. Un sistema de entrega sin historial de intentos no se puede depurar.
+
+**Dato extra:** `deliveries` es además el outbox transaccional. Sus filas en
+`pending` son el registro real del trabajo pendiente, y es lo que barre el proceso
+de reconciliación cuando Redis pierde la cola.
+
+---
+
+## 2. ¿Por qué la API key va hasheada y el secret del endpoint cifrado?
+
+**Respuesta corta:**
+
+Porque con una solo necesito comparar y con el otro necesito operar.
+
+Un hash es de una sola dirección: destruye información. Sirve para comprobar que
+alguien conoce un valor, no para recuperarlo. Con la API key me basta: llega en la
+cabecera, la hasheo y comparo con lo guardado. Nunca necesito saber cuál era, y si
+me roban la base de datos se llevan huellas inservibles.
+
+El secret del endpoint es distinto porque entra como ingrediente en un cálculo:
+`firma = HMAC(secret, payload)`. Si guardara solo su hash, firmaría con un valor
+distinto del que tiene el suscriptor y ninguna firma cuadraría jamás. Necesito el
+valor original, así que tiene que ser recuperable: cifrado, no hash.
+
+**La regla:** ¿solo necesito comprobar que alguien lo conoce? Hash. ¿Necesito usar
+el valor para hacer algo? Cifrado.
+
+**Si aprietan — "¿por qué no en texto plano, si tienes que leerlo igual?":**
+
+Porque un volcado robado de la base de datos permitiría **falsificar webhooks
+firmados** contra todos mis clientes, y los recibirían como legítimos. Cifrado, el
+atacante necesita además la `APP_KEY`, que vive en el `.env` y no en la base de
+datos. Son dos sistemas distintos que hay que comprometer, no uno.
+
+---
+
+## 3. ¿Por qué `event_types` es una tabla y no un `varchar` en `messages`?
+
+**Respuesta corta:**
+
+Por dos motivos, y el segundo es el importante.
+
+Validación: con texto libre, un `payment.confimed` con una errata se acepta sin
+protestar y no lo recibe nadie. Otro fallo silencioso. Con catálogo, la API
+devuelve 422 al instante.
+
+Y sobre todo porque **la suscripción se hace al tipo**. Una tienda dice una sola
+vez "avísame de los reembolsos" y eso vale para todos los reembolsos futuros,
+incluidos los que aún no han ocurrido — que son precisamente los que le interesan.
+Para que `subscriptions` pueda apuntar a algo, ese algo tiene que ser una fila con
+identidad propia.
+
+`event_types` es la bisagra entre qué ha pasado y a quién le importa. Sin ella no
+hay forma de responder a la pregunta "¿a quién se lo cuento?".
+
+**Si aprietan — "diferencia entre tipo y evento":**
+
+La carta de un restaurante y las comandas. `event_types` tiene tres filas estables
+que describen qué puede pasar; `messages` tiene miles de filas al día, una por cada
+vez que ha pasado algo. Dos mensajes pueden ser del mismo tipo y ser sucesos
+completamente distintos.
+
+---
+
+## 4. ¿Por qué `subscriptions` es una tabla y no una columna?
+
+**Respuesta corta:**
+
+Porque la relación va en las dos direcciones: un endpoint quiere varios tipos de
+evento, y un tipo de evento interesa a varios endpoints. Cuando es muchos-a-muchos
+no cabe como columna en ninguna de las dos tablas y necesita una tabla pivote.
+
+Lleva además un índice único sobre `(endpoint_id, event_type_id)` para que el motor
+impida una suscripción duplicada. Prefiero que la restricción la imponga la base de
+datos y no el código de la aplicación: el motor no se olvida y no tiene condiciones
+de carrera.
+
+---
+
+## 5. ¿Qué viaja por la cola de Redis?
+
+**Respuesta corta:**
+
+Un `delivery_id`. No el payload, y tampoco el `message_id`.
+
+No el payload porque los datos de entrega son mutables: la URL y el secreto pueden
+cambiar mientras el mensaje espera un reintento de dos horas. Leyéndolos de MySQL
+en el momento de entregar, un cambio de configuración surte efecto inmediato sobre
+el trabajo ya encolado — incluida la rotación de un secreto filtrado o la
+desactivación de un endpoint.
+
+Y `delivery_id` en vez de `message_id` porque la unidad de trabajo del motor no es
+"el evento", es "entregar este evento a este endpoint concreto". Tres endpoints
+suscritos son tres entradas en la cola.
+
+**Si aprietan — "el payload es inmutable, ese sí podrías mandarlo":**
+
+Cierto, y aun así no lo mando. Redis vive en RAM y un payload de varios KB por cien
+mil mensajes encolados son cientos de megas guardando algo que ya está en disco.
+Además "por la cola solo van referencias" es una regla que se razona sin pensar,
+mientras que "van los campos inmutables pero no los mutables" obliga a decidir en
+cada campo nuevo, y algún día alguien decidirá mal. Y Go va a abrir MySQL
+igualmente para escribir el intento: ahorrarse la lectura no ahorra el viaje.
+
+---
+
+## 6. ¿Por qué `is_active` en vez de borrar el endpoint?
+
+**Respuesta corta:**
+
+Porque `delivery_attempts` y `deliveries` apuntan a él. Borrarlo destruiría el
+historial de todo lo que se le entregó, y esto es un sistema de auditoría: el
+cliente tiene que poder consultar qué se envió y qué respondió, aunque después haya
+dado de baja ese destino.
+
+Además la desactivación es reversible y el borrado no. Los clientes apagan
+endpoints temporalmente durante mantenimientos.
+
+**Si aprietan — "¿y el borrado real, nunca?":**
+
+Existe como borrado lógico con retención: se marca, deja de entregarse, y pasado el
+periodo de retención se purgan los datos. Pero eso es una política de retención, no
+un `DELETE` disparado desde el panel.
+
+---
+
+## 7. Tienes cien millones de filas en `delivery_attempts`. ¿Qué problema tienes?
+
+**Respuesta corta:**
+
+Es la tabla que más crece del sistema — cada mensaje genera al menos una fila por
+destino, y los que fallan generan varias. Crece mucho más rápido que `messages`.
+
+Los problemas son de tres tipos: las consultas del panel se degradan si no están
+bien indexadas (el índice que importa es por `delivery_id`, que es como se
+consultan siempre); `response_body` infla el tamaño en disco, y por eso se guarda
+truncado y no entero; y los backups y migraciones sobre esa tabla se vuelven
+operaciones largas y arriesgadas.
+
+La respuesta es una política de retención: los intentos detallados tienen valor
+durante días o semanas, no para siempre. Se purgan o se archivan pasado ese plazo, y
+la tabla se mantiene en un tamaño manejable.
+
+**Si aprietan — "¿particionarías?":**
+
+Por rango de fecha, que es como se consulta y como se purga: eliminar una partición
+entera es instantáneo comparado con un `DELETE` de millones de filas. Pero no antes
+de medir — es complejidad operativa real, y con una purga sencilla se aguanta
+bastante.
+
+---
+
 ## Preguntas que aún no sé responder
 
 <!-- Ve añadiendo aquí las que te pillen en las siguientes fases. -->
