@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1090" width="980" height="1090" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a4a4a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="1090" fill="#ffffff"/>
+
+  <text x="60" y="46" font-size="24" font-weight="700" fill="#1a1a1a">tinyhook — recorrido de un evento</text>
+  <text x="60" y="72" font-size="14" fill="#6b6b6b">Infraestructura de entrega de webhooks</text>
+
+  <!-- ============ CAJAS ============ -->
+
+  <!-- Cliente de la plataforma -->
+  <rect x="60" y="110" width="260" height="66" rx="8" fill="#eef7ee" stroke="#4a8a4a" stroke-width="1.5"/>
+  <text x="190" y="138" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">LA PLATAFORMA</text>
+  <text x="190" y="157" font-size="12" fill="#6b6b6b" text-anchor="middle">nuestro cliente — backend de la</text>
+  <text x="190" y="171" font-size="12" fill="#6b6b6b" text-anchor="middle">pasarela de pagos · confiable</text>
+
+  <!-- React -->
+  <rect x="620" y="110" width="260" height="66" rx="8" fill="#e6f6fd" stroke="#3aa0c8" stroke-width="1.5"/>
+  <text x="750" y="140" font-size="15" font-weight="600" fill="#1a1a1a" text-anchor="middle">REACT + TYPESCRIPT</text>
+  <text x="750" y="160" font-size="12.5" fill="#6b6b6b" text-anchor="middle">panel de control</text>
+
+  <!-- Laravel -->
+  <rect x="60" y="246" width="260" height="86" rx="8" fill="#fdecea" stroke="#d64545" stroke-width="1.5"/>
+  <text x="190" y="278" font-size="16" font-weight="700" fill="#1a1a1a" text-anchor="middle">LARAVEL</text>
+  <text x="190" y="299" font-size="12.5" fill="#6b6b6b" text-anchor="middle">API, panel, cuentas, endpoints,</text>
+  <text x="190" y="316" font-size="12.5" fill="#6b6b6b" text-anchor="middle">secretos, suscripciones</text>
+
+  <!-- MySQL -->
+  <rect x="620" y="366" width="260" height="120" rx="8" fill="#e8f1fb" stroke="#3b6fa8" stroke-width="1.5"/>
+  <text x="750" y="398" font-size="16" font-weight="700" fill="#1a1a1a" text-anchor="middle">MySQL</text>
+  <text x="750" y="420" font-size="12.5" fill="#6b6b6b" text-anchor="middle">fuente de la verdad</text>
+  <text x="750" y="444" font-size="12" fill="#3b6fa8" text-anchor="middle">applications · endpoints</text>
+  <text x="750" y="462" font-size="12" fill="#3b6fa8" text-anchor="middle">messages · delivery_attempts</text>
+
+  <!-- Redis -->
+  <rect x="60" y="422" width="260" height="86" rx="8" fill="#fff4e0" stroke="#c8862a" stroke-width="1.5"/>
+  <text x="190" y="452" font-size="16" font-weight="700" fill="#1a1a1a" text-anchor="middle">REDIS</text>
+  <text x="190" y="474" font-size="12.5" fill="#6b6b6b" text-anchor="middle">lista en memoria — solo IDs</text>
+  <text x="190" y="494" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#c8862a" text-anchor="middle">[ 8421, 8422, 8423 ]</text>
+
+  <!-- Go -->
+  <rect x="60" y="598" width="260" height="100" rx="8" fill="#e0f4f7" stroke="#2b8a9e" stroke-width="1.5"/>
+  <text x="190" y="630" font-size="16" font-weight="700" fill="#1a1a1a" text-anchor="middle">GO — motor de entrega</text>
+  <text x="190" y="652" font-size="12.5" fill="#6b6b6b" text-anchor="middle">worker pool de goroutines</text>
+  <text x="190" y="670" font-size="12.5" fill="#6b6b6b" text-anchor="middle">reintentos · firma HMAC</text>
+  <text x="190" y="688" font-size="12.5" fill="#6b6b6b" text-anchor="middle">timeouts · límite de ritmo</text>
+
+  <!-- Servidor del cliente -->
+  <rect x="60" y="782" width="260" height="72" rx="8" fill="#fdf0f0" stroke="#b03030" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="190" y="810" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">EL SUSCRIPTOR</text>
+  <text x="190" y="828" font-size="12" fill="#6b6b6b" text-anchor="middle">servidor de la tienda, fuera de</text>
+  <text x="190" y="843" font-size="12" fill="#b03030" text-anchor="middle">nuestro control · lento, se cae</text>
+
+  <!-- ============ FLECHAS ============ -->
+
+  <!-- 1: cliente -> laravel -->
+  <line x1="190" y1="176" x2="190" y2="240" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="190" cy="208" r="12" fill="#1a1a1a"/>
+  <text x="190" y="213" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="212" y="207" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#4a4a4a">POST /api/messages</text>
+  <text x="212" y="224" font-size="12" fill="#8a8a8a">payment.confirmed · 40 €</text>
+
+  <!-- react -> laravel (lectura del panel) -->
+  <polyline points="620,143 500,143 500,268 326,268" fill="none" stroke="#3aa0c8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="512" y="200" font-size="12" fill="#3aa0c8">el panel lee</text>
+  <text x="512" y="216" font-size="12" fill="#3aa0c8">vía API HTTP</text>
+
+  <!-- 2: laravel -> mysql -->
+  <polyline points="320,310 470,310 470,392 614,392" fill="none" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="470" cy="352" r="12" fill="#1a1a1a"/>
+  <text x="470" y="357" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="492" y="357" font-size="12.5" fill="#4a4a4a">INSERT message #8421 · pending</text>
+
+  <!-- 3: laravel -> redis -->
+  <line x1="190" y1="332" x2="190" y2="416" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="190" cy="374" r="12" fill="#1a1a1a"/>
+  <text x="190" y="379" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="212" y="372" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#4a4a4a">LPUSH deliveries 8421</text>
+  <text x="212" y="390" font-size="12" fill="#8a8a8a">Laravel NO espera respuesta</text>
+
+  <!-- 4: redis -> go -->
+  <line x1="190" y1="508" x2="190" y2="592" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="190" cy="550" r="12" fill="#1a1a1a"/>
+  <text x="190" y="555" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="212" y="548" font-size="13" font-family="ui-monospace, Menlo, monospace" fill="#4a4a4a">BRPOP deliveries 0</text>
+  <text x="212" y="566" font-size="12" fill="#8a8a8a">Go tira de la cola a su ritmo</text>
+
+  <!-- 5: go -> mysql (lee) -->
+  <polyline points="320,624 545,624 545,428 614,428" fill="none" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="545" cy="560" r="12" fill="#1a1a1a"/>
+  <text x="545" y="565" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="567" y="565" font-size="12.5" fill="#4a4a4a">SELECT payload, url, secreto</text>
+
+  <!-- 7: go -> mysql (escribe) -->
+  <polyline points="320,672 585,672 585,466 614,466" fill="none" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="585" cy="620" r="12" fill="#1a1a1a"/>
+  <text x="585" y="625" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="607" y="625" font-size="12.5" fill="#4a4a4a">INSERT delivery_attempt</text>
+  <text x="607" y="642" font-size="12" fill="#8a8a8a">200 OK · 340 ms</text>
+
+  <!-- 6: go -> servidor cliente -->
+  <line x1="190" y1="698" x2="190" y2="776" stroke="#4a4a4a" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="190" cy="737" r="12" fill="#1a1a1a"/>
+  <text x="190" y="742" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="212" y="735" font-size="12.5" fill="#4a4a4a">POST con firma HMAC</text>
+  <text x="212" y="752" font-size="12" fill="#8a8a8a">2xx = entregado · resto = reintento</text>
+
+  <!-- ============ NOTAS ============ -->
+  <line x1="60" y1="900" x2="920" y2="900" stroke="#dcdcdc" stroke-width="1"/>
+
+  <text x="60" y="932" font-size="14" font-weight="700" fill="#1a1a1a">Las tres decisiones de la Fase 0</text>
+
+  <text x="60" y="962" font-size="13" fill="#4a4a4a"><tspan font-weight="600">Laravel y Go nunca se llaman por HTTP.</tspan> Se comunican por Redis ("hay trabajo") y por MySQL (el estado).</text>
+  <text x="60" y="982" font-size="13" fill="#6b6b6b">Si Laravel cae, Go sigue entregando. Si Go cae, los IDs se acumulan en Redis y no se pierde nada.</text>
+
+  <text x="60" y="1014" font-size="13" fill="#4a4a4a"><tspan font-weight="600">Por la cola viajan IDs, no copias.</tspan> La URL y el secreto pueden cambiar mientras el mensaje espera;</text>
+  <text x="60" y="1034" font-size="13" fill="#6b6b6b">Go los lee de MySQL en el momento de entregar. La fuente de la verdad es una sola.</text>
+
+  <text x="60" y="1066" font-size="13" fill="#4a4a4a"><tspan font-weight="600">Laravel es el dueño del esquema.</tspan> Todas las migraciones viven en Laravel; Go solo lee y escribe filas.</text>
+
+</svg>
